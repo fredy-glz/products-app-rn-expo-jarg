@@ -1,20 +1,47 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, ScrollView, useWindowDimensions, View } from "react-native";
+import {
+  Alert,
+  KeyboardAvoidingView,
+  ScrollView,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { router } from "expo-router";
 
 import { ThemedText } from "@/presentation/theme/components/ThemedText";
 import ThemedTextInput from "@/presentation/theme/components/ThemedTextInput";
 import ThemedButton from "@/presentation/theme/components/ThemedButton";
 import ThemedLink from "@/presentation/theme/components/ThemedLink";
 import { useThemeColor } from "@/presentation/theme/hooks/useThemeColor";
+import { useAuthStore } from "@/presentation/auth/store/useAuthStore";
 
 const LoginScreen = () => {
   const { height } = useWindowDimensions();
   const backgroundColor = useThemeColor({}, "background");
+  const [isPosting, setIsPosting] = useState(false);
+  const { login } = useAuthStore();
 
-  const  [form, setForm] = useState({
+  const [form, setForm] = useState({
     email: "",
-    password: ""
-  })
+    password: "",
+  });
+
+  const onLogin = async () => {
+    const { email, password } = form;
+    if (email.length === 0 || password.length === 0) return;
+
+    setIsPosting(true);
+
+    const wasSuccessful = await login(email, password);
+    setIsPosting(false);
+
+    if (wasSuccessful) {
+      router.replace("/");
+      return;
+    }
+
+    Alert.alert("Error", "Usuario o contraseña no son correctos");
+  };
 
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
@@ -35,12 +62,16 @@ const LoginScreen = () => {
             keyboardType="email-address"
             autoCapitalize="none"
             icon="mail-outline"
+            value={form.email}
+            onChangeText={(value) => setForm({ ...form, email: value })}
           />
           <ThemedTextInput
             placeholder="Contraseña"
             secureTextEntry
             autoCapitalize="none"
             icon="lock-closed-outline"
+            value={form.password}
+            onChangeText={(value) => setForm({ ...form, password: value })}
           />
         </View>
 
@@ -48,7 +79,13 @@ const LoginScreen = () => {
         <View style={{ marginTop: 10 }}></View>
 
         {/* Botón */}
-        <ThemedButton icon="arrow-forward-outline">Ingresar</ThemedButton>
+        <ThemedButton
+          icon="arrow-forward-outline"
+          onPress={onLogin}
+          disabled={isPosting}
+        >
+          Ingresar
+        </ThemedButton>
 
         {/* Spacer */}
         <View style={{ marginTop: 50 }}></View>

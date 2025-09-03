@@ -52,4 +52,21 @@ export const authCheckStatus = async () => {
   }
 };
 
-// TODO: Tarea: Hacer el register
+export const authRegister = async (
+  fullName: string,
+  email: string,
+  password: string
+) => {
+  email = email.toLowerCase();
+  try {
+    const { data } = await productsApi.post("/auth/register", {
+      email,
+      password,
+      fullName,
+    });
+    return returnUserToken(data);
+  } catch (error) {
+    console.log(error);
+    return null;
+  }
+};

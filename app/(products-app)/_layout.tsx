@@ -4,6 +4,7 @@ import { Redirect, Stack } from "expo-router";
 
 import { useAuthStore } from "@/presentation/auth/store/useAuthStore";
 import { useThemeColor } from "@/presentation/theme/hooks/useThemeColor";
+import LogoutIconButton from "@/presentation/auth/components/LogoutIconButton";
 
 const CheckAuthenticationLayout = () => {
   const { status, checkStatus } = useAuthStore();
@@ -45,7 +46,7 @@ const CheckAuthenticationLayout = () => {
         },
       }}
     >
-      <Stack.Screen name="(home)/index" options={{ title: "Products" }} />
+      <Stack.Screen name="(home)/index" options={{ title: "Products", headerLeft: () => <LogoutIconButton /> }} />
     </Stack>
   );
 };
