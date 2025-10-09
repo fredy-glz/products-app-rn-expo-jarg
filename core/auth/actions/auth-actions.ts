@@ -1,4 +1,4 @@
-import { productsApi } from "../api/productsApi";
+import { productsApi } from "../../api/productsApi";
 import { User } from "../interfaces/user";
 
 export interface AuthResponse {
@@ -27,13 +27,11 @@ const returnUserToken = (data: AuthResponse): { user: User; token: string } => {
 
 export const authLogin = async (email: string, password: string) => {
   email = email.toLocaleLowerCase();
-
   try {
     const { data } = await productsApi.post<AuthResponse>("/auth/login", {
       email,
       password,
     });
-
     return returnUserToken(data);
   } catch (error) {
     console.log(error);
